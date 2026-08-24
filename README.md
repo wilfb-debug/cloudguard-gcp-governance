@@ -8,7 +8,7 @@
 
 **🚀 Live Demo:** https://cloudguard-922790829947.europe-west2.run.app
 
-> Serverless GCP governance platform — scans cloud resources for security misconfigurations, cost waste, and compliance violations. Findings written to BigQuery and queryable via REST API with filtering and pagination.
+> Serverless GCP governance platform — scans cloud resources for security misconfigurations, and cost waste. Findings written to BigQuery and queryable via REST API with filtering and pagination.
 
 ## Project Question
 
@@ -122,6 +122,7 @@ http://127.0.0.1:8080/scan
 - Build a full Looker Studio dashboard
 - Support multi-project scanning
 - Introduce policy-as-code
+- Version 1 performs custom security, cost and governance checks. A future version could map those checks to recognised compliance frameworks.
 
 ## Key Takeaways
 
