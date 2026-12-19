@@ -1,4 +1,4 @@
-# CloudGuard – GCP Governance & Risk Visibility Platform
+# CloudGuard – Automated Google Cloud Safety & Cost Checker
 
 [![CI](https://github.com/wilfb-debug/cloudguard-gcp-governance/actions/workflows/ci.yml/badge.svg)](https://github.com/wilfb-debug/cloudguard-gcp-governance/actions/workflows/ci.yml)
 ![Python](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)
@@ -6,24 +6,36 @@
 ![Tests](https://img.shields.io/badge/tests-41_passing-brightgreen)
 ![Coverage](https://img.shields.io/badge/coverage-80%25+-brightgreen)
 
-**🚀 Live Demo:** https://cloudguard-922790829947.europe-west2.run.app
+**Live Demo:** https://cloudguard-922790829947.europe-west2.run.app
 
-> Serverless GCP governance platform — scans cloud resources for security misconfigurations, and cost waste. Findings written to BigQuery and queryable via REST API with filtering and pagination.
+## What This Project Does (In Plain English)
+When companies use the cloud, it is easy to accidentally leave a virtual server open to the internet or forget to delete unused storage you are still paying for.
 
-## Project Question
+CloudGuard acts like an automated daily inspector for Google Cloud. Every day, it lists what exists in the cloud project, runs a checklist of safety and cost rules, and saves any problems it finds into a searchable database.
 
-How can organisations automatically detect cloud misconfigurations, identify cost waste, and produce actionable governance insights before those issues become security, operational, or financial problems?
+## How It Works (Step by Step)
+1. **The Alarm Clock (Cloud Scheduler):** Once a day, it calls the `/scan` web address to start a check.
+2. **The App (Cloud Run):** A small Python app (built with Flask) wakes up only when called, so you do not pay for an idle server.
+3. **The Inspector (Cloud Asset Inventory):** The app asks Google Cloud for a list of everything currently running in the project.
+4. **The Checklist (Custom Rules):** The app checks that list against four simple rules.
+5. **The Logbook (BigQuery):** Any issues it finds are saved as rows in a BigQuery database so they can be searched or turned into charts later.
 
-## Overview
+## What It Checks For (Version 1)
+- **Public IPs on VMs:** Flags virtual machines exposed directly to the public internet.
+- **Open Firewall Rules:** Flags rules that let too much traffic in.
+- **Missing Labels:** Flags resources without owner/team labels (making it harder to know who pays for them).
+- **Unattached Disks:** Flags storage disks that are no longer connected to any server, which wastes money.
+- **Severity:** Labels each issue by how serious it is.
 
-CloudGuard is a serverless governance platform built on Google Cloud. It scans cloud resources using Cloud Asset Inventory, applies lightweight governance checks, stores findings in BigQuery, and visualises issues in Looker Studio.
+## Security & Permissions
+Instead of giving the app full admin access to the whole cloud account, it only gets the exact permissions it needs to do its job:
+- **Cloud Asset Viewer:** Read-only access to list resources (cannot delete or change them).
+- **BigQuery Data Editor & Job User:** Permission to save the scan results into BigQuery.
 
 ## Architecture
-
 ![CloudGuard Architecture](docs/images/cloudguard-architecture-diagram.png)
 
-## Key Results (Live Evidence)
-
+## Live Evidence
 ### Cloud Run Scan Output
 ![Cloud Run Scan Results](docs/evidence/cloud-run-scan-results.png)
 
@@ -36,100 +48,21 @@ CloudGuard is a serverless governance platform built on Google Cloud. It scans c
 ### Scheduler Triggered Scan
 ![Scheduler Triggered Scan](docs/evidence/scheduler-triggered-scan.png)
 
-## Version 1 Scope
-
-This project checks for:
-
-- Public IP exposure on VM instances
-- Overly permissive firewall rules
-- Missing required labels
-- Unattached persistent disks
-- Severity classification of findings
-
-## How It Works
-
-1. Cloud Scheduler triggers a daily scan  
-2. Cloud Run exposes a `/scan` API endpoint  
-3. Cloud Asset Inventory retrieves all project resources  
-4. A custom rule engine evaluates governance and security checks  
-5. Findings are written to BigQuery  
-6. Data is available for reporting in Looker Studio  
-
-## Local Development (Proof)
-
-![Local Service Running](docs/evidence/local-cloudguard-service-running.png)
-
-![Local Scan Success](docs/evidence/local-scan-success.png)
-
 ## Tech Stack
-
-- Google Cloud Platform (GCP)
-  - Cloud Run
-  - Cloud Scheduler
-  - Cloud Asset Inventory
-  - BigQuery
-- Python
-- Flask
-
-## IAM & Security
-
-The Cloud Run service uses least-privilege access:
-
-- Cloud Asset Viewer
-- BigQuery Data Editor
-- BigQuery Job User
+- **Google Cloud:** Cloud Run, Cloud Scheduler, Cloud Asset Inventory, BigQuery
+- **Code:** Python 3.12, Flask
 
 ## Project Structure
-
-```
+```text
 cloudguard-gcp-governance/
-│
 ├── app/
-│   ├── main.py
-│   ├── scanner.py
-│   └── rules.py
-│
+│   ├── main.py       # Starts the web server and exposes /scan
+│   ├── scanner.py    # Pulls the resource list from Google Cloud
+│   └── rules.py      # The checklist of safety and cost rules
 ├── docs/
-│   ├── images/
-│   │   └── cloudguard-architecture-diagram.png
-│   │
-│   └── evidence/
-│       ├── cloud-run-home-working.png
-│       ├── cloud-run-scan-results.png
-│       ├── bigquery-findings-ingested.png
-│       ├── scheduler-triggered-scan.png
-│       ├── local-cloudguard-service-running.png
-│       └── local-scan-success.png
-│
+│   ├── images/       # Architecture diagram
+│   └── evidence/     # Screenshots proving it ran live and locally
 ├── requirements.txt
 └── README.md
-```
-
-## Running Locally
-
-pip install -r requirements.txt  
-export GOOGLE_CLOUD_PROJECT=your-project-id  
-gcloud auth application-default login  
-python app/main.py  
-
-Open:  
-http://127.0.0.1:8080/scan  
-
-## Future Improvements
-
-- Add IAM and storage policy checks
-- Add alerting (Slack / email)
-- Build a full Looker Studio dashboard
-- Support multi-project scanning
-- Introduce policy-as-code
-- Version 1 performs custom security, cost and governance checks. A future version could map those checks to recognised compliance frameworks.
-
-## Key Takeaways
-
-- Built a serverless governance platform on GCP
-- Automated infrastructure scanning using Cloud Asset Inventory
-- Implemented policy-based rule evaluation
-- Designed a data pipeline using BigQuery
-- Applied IAM best practices for secure service access
 
 
