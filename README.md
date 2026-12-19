@@ -6,7 +6,7 @@
 ![Tests](https://img.shields.io/badge/tests-41_passing-brightgreen)
 ![Coverage](https://img.shields.io/badge/coverage-80%25+-brightgreen)
 
-**Live Demo:** https://cloudguard-922790829947.europe-west2.run.app
+**Live Demo:** *Taken offline after testing to avoid ongoing cloud costs. See the screenshots below for live run evidence.*
 
 ## What This Project Does (In Plain English)
 When companies use the cloud, it is easy to accidentally leave a virtual server open to the internet or forget to delete unused storage you are still paying for.
